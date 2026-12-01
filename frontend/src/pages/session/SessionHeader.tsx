@@ -76,7 +76,7 @@ export function SessionHeader({ entry }: { entry: RunEntry }) {
           <button
             type="button"
             className={secondaryButton}
-            onClick={() => downloadIssueLog(session.issues, session.scorer.run_id, 'csv')}
+            onClick={() => downloadIssueLog(session.issues, session.scorer.run_id, 'csv', session.session_id)}
           >
             <Icon name="download" />
             CSV
@@ -85,7 +85,7 @@ export function SessionHeader({ entry }: { entry: RunEntry }) {
           <button
             type="button"
             className={secondaryButton}
-            onClick={() => downloadIssueLog(session.issues, session.scorer.run_id, 'jsonl')}
+            onClick={() => downloadIssueLog(session.issues, session.scorer.run_id, 'jsonl', session.session_id)}
           >
             <Icon name="download" />
             JSONL

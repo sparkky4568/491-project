@@ -29,7 +29,7 @@ export function ScorePage() {
   const { connection, recheck, apiUrl } = useConnection()
   const runs = useRuns()
   const [text, setText] = useState('')
-  const [error, setError] = useState<{ message: string; details?: string[] } | null>(null)
+  const [error, setError] = useState<{ message: string; details?: string[]; practiceFallback?: boolean } | null>(null)
   const [offline, setOffline] = useState<string | null>(null)
   const [progress, setProgress] = useState<Progress | null>(null)
   const examples = useMemo(() => listExamples(), [])
@@ -74,13 +74,26 @@ export function ScorePage() {
     const started = Date.now()
     setProgress({ mode, volleys: agentTurns, step: 1, started })
     try {
-      const session = await scoreConversation(parsed.transcript, mode)
+      const session = await scoreConversation(parsed.transcript, mode, 'ccoText' in parsed ? parsed.ccoText : undefined)
       setProgress({ mode, volleys: agentTurns, step: 3, started })
       const origin: SessionOrigin = mode === 'api' ? 'api' : 'practice'
       runs.add([{ session, origin }])
       navigate({ page: 'session', sessionId: session.session_id, tab: 'summary' })
     } catch (err) {
-      setError(err instanceof DataError ? err : { message: err instanceof Error ? err.message : String(err) })
+      const details = err instanceof DataError ? err.details : undefined
+      if (mode === 'api' && details?.some((d) => d.startsWith("['source']")))
+        // The API scores Aven staff calls and the corpora only (deliv s8); typed text is source "other".
+        setError({
+          message:
+            'The scorer API scores Aven call exports and the research corpora only, so it refused typed text. Paste a CCO call export (COACH [0:01]: ...), try an invented example, or use practice scores.',
+          practiceFallback: true,
+        })
+      else
+        setError({
+          message: err instanceof Error ? err.message : String(err),
+          details,
+          practiceFallback: mode === 'api',
+        })
       setProgress(null)
     }
   }
@@ -107,8 +120,8 @@ export function ScorePage() {
                 Conversation
               </label>
               <p id={hintId} className="mt-2 type-small text-ink-2">
-                One message per line, starting with Coach: or Caller:. Transcript JSON (schema 1.0) or ScoredSession JSON also
-                works.
+                One message per line, starting with Coach: or Caller:. A CCO call export (COACH [0:01]: ...), transcript JSON
+                (schema 1.0) or ScoredSession JSON also works.
               </p>
               <textarea
                 id="conversation"
@@ -216,7 +229,16 @@ export function ScorePage() {
             </Card>
           )}
 
-          {error && <ErrorPanel title="Can't score this yet" message={error.message} details={error.details} />}
+          {error && (
+            <div className="space-y-3">
+              <ErrorPanel title="Can't score this yet" message={error.message} details={error.details} />
+              {error.practiceFallback && (
+                <button type="button" className={ghostButton} onClick={() => void score(true)}>
+                  Use practice scores instead
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="space-y-6">

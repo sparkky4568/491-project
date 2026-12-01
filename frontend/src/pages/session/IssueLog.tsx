@@ -41,7 +41,8 @@ export function IssueLog({
     document.getElementById(rowDomId(expandEntry))?.scrollIntoView({ block: 'center' })
   }, [expandEntry])
 
-  const download = (format: 'csv' | 'jsonl') => downloadIssueLog(session.issues, session.scorer.run_id, format)
+  const download = (format: 'csv' | 'jsonl') =>
+    downloadIssueLog(session.issues, session.scorer.run_id, format, session.session_id)
 
   return (
     <section aria-labelledby="issue-log-title" className="space-y-5">
@@ -157,7 +158,7 @@ export function IssueLog({
                             turn={entry.turn_start}
                             className={`type-mono text-link hover:underline ${focusRing} rounded-sm`}
                           >
-                            {entry.turn_start}-{entry.turn_end}
+                            {entry.turn_start === entry.turn_end ? entry.turn_start : `${entry.turn_start}-${entry.turn_end}`}
                             <span className="sr-only">, go to the conversation</span>
                           </TurnLink>
                         </td>
@@ -205,7 +206,7 @@ export function IssueLog({
                       <dt className="type-caption text-muted">turns</dt>
                       <dd>
                         <TurnLink turn={entry.turn_start} className={`type-mono text-link ${focusRing} rounded-sm`}>
-                          {entry.turn_start}-{entry.turn_end}
+                          {entry.turn_start === entry.turn_end ? entry.turn_start : `${entry.turn_start}-${entry.turn_end}`}
                         </TurnLink>
                       </dd>
                     </div>

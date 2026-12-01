@@ -28,7 +28,8 @@ export function SessionPage({ sessionId, tab }: { sessionId: string; tab: Sessio
   const [fetchError, setFetchError] = useState<DataError | null>(null)
   const [fetching, setFetching] = useState(false)
   const live = connection.kind === 'live'
-  const syncing = runs.apiSync.status === 'loading'
+  // 'idle' while live means the first sync has not started yet: wait for it instead of flashing "not open".
+  const syncing = runs.apiSync.status === 'loading' || (live && runs.apiSync.status === 'idle')
 
   // A deep link to a session that is not open yet: ask the live API for it.
   useEffect(() => {

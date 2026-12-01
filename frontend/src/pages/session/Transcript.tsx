@@ -3,7 +3,16 @@ import { Icon } from '../../components/Icon'
 import { BehaviorTag, GroupSample, StaticCodeTag, TalkTag, talkTone } from '../../components/Tags'
 import { Card, Overline, Pill, TONE, chipClass, focusRing } from '../../components/ui'
 import { formatClock } from '../../lib/format'
-import { CLIENT_TALK_INFO, CODE_INFO, ENTRY_TYPE_COPY, GROUP_STYLE, SAFETY_NODE, itemLabel, type CodeGroup } from '../../lib/miti'
+import {
+  CLIENT_TALK_INFO,
+  CODE_INFO,
+  ENTRY_TYPE_COPY,
+  GROUP_STYLE,
+  SAFETY_NODE,
+  exclusionLabel,
+  itemLabel,
+  type CodeGroup,
+} from '../../lib/miti'
 import type { EntryType, IssueLogEntry, ScoredSession, ScoredTurn, Volley } from '../../lib/schema'
 import { volleyDomId } from './turnNav'
 
@@ -247,7 +256,7 @@ const VolleyCard = memo(function VolleyCard({
   const backChannels = turns.filter((t) => t.back_channel)
   const time = formatClock(own[0]?.start_ms ?? turns[0]?.start_ms ?? null)
   const turnText =
-    volley.turn_start === volley.turn_end ? `Turn ${volley.turn_start}` : `Turns ${volley.turn_start}-${volley.turn_end}`
+    volley.turn_start === volley.turn_end ? `Turn ${volley.turn_start}` : `Turns ${volley.turn_start} to ${volley.turn_end}`
   const unverified = coach && !excluded && volley.codes.some((c) => !c.evidence_valid)
   const uniqueIssues = [...new Map(issues.map((i) => [`${i.entry_type}-${i.item}`, i])).values()]
 
@@ -307,7 +316,7 @@ const VolleyCard = memo(function VolleyCard({
             ) : (
               <p className="flex items-start gap-1.5 type-small-strong text-ink-2">
                 <Icon name="minus" className="mt-0.5" />
-                Not coded: {volley.exclusion_reason ?? 'excluded by a rule'}
+                Not coded: {exclusionLabel(volley.exclusion_reason)}
               </p>
             ))}
 

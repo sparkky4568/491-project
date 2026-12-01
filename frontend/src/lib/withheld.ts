@@ -25,6 +25,12 @@ export function withheldReason(measure: Measure, session: ScoredSession): string
   if (measure.status === 'insufficient_data') {
     if (isShortCorpusSession(session))
       return `Corpus session (${session.source === 'annomi' ? 'AnnoMI' : 'CASAA'}) with ${codedAgentVolleys(session)} coded coach volleys. By sponsor rule, corpus sessions under ${MIN_VOLLEYS_FOR_RATIOS} report counts, not ratios.`
+    // The exporter keeps its "reported, no threshold" note on a caller change-talk ratio even when
+    // there is no value; that note describes a value, so give the real reason instead.
+    if (canonicalMeasureId(measure.id) === 'caller_change_talk_ratio' && (!measure.note || /^Reported/i.test(measure.note)))
+      return session.scoreability.state === 'counts_only'
+        ? 'Caller talk is not coded on counts-only calls, so there is nothing to compute.'
+        : 'No change or sustain talk was coded in this call.'
     if (measure.note) return coachWords(measure.note)
     if (measure.n === 0) return 'Nothing to compute it from in this session (its count is 0).'
     return 'Too little data to compute this measure.'

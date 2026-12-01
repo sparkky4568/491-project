@@ -13,6 +13,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { HealthSchema, SessionListSchema } from '../src/lib/apiSchemas'
 import { demoScore } from '../src/lib/demoScorer'
+import { parseConversationInput } from '../src/lib/parseInput'
 import { issueLogFileName, issuesToCsv, issuesToJsonl, splitEvidence } from '../src/lib/format'
 import { hrefFor, parseHash } from '../src/lib/router'
 import { issuesByVolley, rowStats } from '../src/lib/sessionStats'
@@ -330,4 +331,49 @@ test('invented samples are never labelled as corpus or call data', () => {
   assert.equal(isInventedSample(real), false)
   assert.equal(provenanceLabel(real), 'Reference conversation')
   assert.equal(isInventedSample({ ...invented, is_mock: false }), false)
+})
+
+test('a pasted CCO call export parses: header read, timestamps kept, sent to the API as text', () => {
+  const text = [
+    'Call S07',
+    'Aven flow version: V17',
+    'Length: 19:44',
+    'Speakers: COACH = Aven (AI). CALLER = caller.',
+    '',
+    'COACH [0:01]: Welcome. What would you like to be called?',
+    '',
+    'CALLER [0:05]: [name].',
+    'COACH [1:02:03]: Tell me more.',
+    'and a continuation line',
+  ].join(String.fromCharCode(13, 10))
+  const parsed = parseConversationInput(text)
+  assert.equal(parsed.kind, 'transcript')
+  if (parsed.kind !== 'transcript') return
+  assert.equal(parsed.ccoText, text)
+  const t = parsed.transcript
+  assert.equal(t.turns.length, 3)
+  assert.deepEqual(
+    t.turns.map((x) => [x.speaker, x.start_ms]),
+    [
+      ['agent', 1000],
+      ['caller', 5000],
+      ['agent', 3723000],
+    ],
+  )
+  assert.equal(t.turns[2].text, 'Tell me more. and a continuation line')
+  assert.equal(t.channel, 'voice')
+  assert.equal(t.duration_sec, 1184)
+  assert.equal(t.aven_version, 'V17')
+  assert.equal(t.source, 'aven_staff_call')
+})
+
+test('plain Coach:/Caller: text still parses, and an unknown first label is still an error', () => {
+  const ok = parseConversationInput('Coach: Hi there\nCaller: Hello')
+  assert.equal(ok.kind, 'transcript')
+  if (ok.kind === 'transcript') {
+    assert.equal(ok.ccoText, undefined)
+    assert.equal(ok.transcript.channel, 'text')
+    assert.equal(ok.transcript.source, 'other')
+  }
+  assert.equal(parseConversationInput('Doctor: Hi\nCaller: Hello').kind, 'error')
 })

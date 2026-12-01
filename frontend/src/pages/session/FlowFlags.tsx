@@ -101,7 +101,11 @@ export function FlowFlags({ session }: { session: ScoredSession }) {
               <ShowInTranscript turn={run.span.turn_start} />
             </>
           ) : (
-            <p className="text-ink-2">No reflections in this call.</p>
+            <p className="text-ink-2">
+              {session.counts.SR + session.counts.CR > 0
+                ? 'Every reflection came with a question in the same volley, so no run started.'
+                : 'No reflections in this call.'}
+            </p>
           )}
         </FlagCard>
 

@@ -135,6 +135,13 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
   const menuButton = useRef<HTMLButtonElement>(null)
   const mainRef = useRef<HTMLElement>(null)
 
+  // Hash navigation keeps the old scroll position; start each page (and each session) at the top.
+  // Tab changes inside a session keep their place.
+  const pageKey = route.page === 'session' ? `session:${route.sessionId}` : route.page
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pageKey])
+
   useEffect(() => {
     if (!menuOpen) return
     const onKey = (e: KeyboardEvent) => {

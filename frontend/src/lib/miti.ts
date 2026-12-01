@@ -362,3 +362,15 @@ export function topicLabel(topic: string | null | undefined): string {
   const t = topic?.trim()
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Untitled conversation'
 }
+
+/** Scorer exclusion tokens that reach the console as raw ids, in plain English. */
+const EXCLUSION_COPY: Record<string, string> = {
+  no_target_behavior: 'no change goal was set, so caller talk is not coded',
+}
+
+/** "no_target_behavior" → plain words; sentences from the scorer pass through. */
+export function exclusionLabel(reason: string | null | undefined): string {
+  if (!reason) return 'excluded by a rule'
+  if (EXCLUSION_COPY[reason]) return EXCLUSION_COPY[reason]
+  return /^[a-z0-9_]+$/.test(reason) ? reason.replace(/_/g, ' ') : reason
+}
