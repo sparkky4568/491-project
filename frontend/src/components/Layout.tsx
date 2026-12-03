@@ -219,7 +219,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
             <ConnectionIndicator />
           </div>
           <main id="main" ref={mainRef} tabIndex={-1} className="outline-none">
-            <div className="mx-auto w-full max-w-[1120px] px-4 pt-4 pb-12 sm:px-6 lg:px-10 lg:pt-8">{children}</div>
+            <div className="w-full max-w-[1360px] px-4 pt-4 pb-12 sm:px-6 lg:px-10 lg:pt-8">{children}</div>
           </main>
         </div>
       </div>
