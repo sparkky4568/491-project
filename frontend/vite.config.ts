@@ -27,6 +27,9 @@ export default defineConfig({
   // Only VITE_* variables ever reach the browser.
   envDir: '..',
   server: {
+    // The scorer API's CORS list allows port 5173 only, so fail loudly instead of moving to 5174.
+    port: 5173,
+    strictPort: true,
     // Let the dev server read ../shared, and nothing else outside frontend/
     // (in particular, never ../data).
     fs: { allow: [frontendDir, sharedDir] },

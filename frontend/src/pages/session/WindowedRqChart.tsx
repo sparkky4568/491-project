@@ -57,7 +57,7 @@ export function WindowedRqChart({ windows }: { windows: RqWindow[] }) {
   }, [])
 
   const values = windows.map((w) => w.rq).filter((v): v is number => v !== null)
-  const top = Math.max(4, Math.ceil(Math.max(0, ...values)))
+  const top = Math.max(2, Math.ceil(Math.max(0, ...values)))
   const height = PAD.top + BAND + PLOT_H + PAD.bottom
   const plotTop = PAD.top + BAND + 8
   const plotBottom = PAD.top + BAND + PLOT_H
@@ -80,7 +80,11 @@ export function WindowedRqChart({ windows }: { windows: RqWindow[] }) {
   if (current.length > 0) segments.push(current.join(' '))
 
   const tickEvery = windows.length <= 8 ? 1 : windows.length <= 20 ? 4 : Math.ceil(windows.length / 6)
-  const ticks = windows.map((_, i) => i).filter((i) => i % tickEvery === 0 || i === windows.length - 1)
+  const last = windows.length - 1
+  // Keep the last window's label, and drop a regular tick that would sit on top of it.
+  const ticks = windows
+    .map((_, i) => i)
+    .filter((i) => i === last || (i % tickEvery === 0 && last - i >= Math.max(1, tickEvery / 2)))
   const firstNoQ = windows.findIndex((w) => w.rq === null)
 
   function onKey(e: KeyboardEvent, i: number) {
@@ -118,19 +122,23 @@ export function WindowedRqChart({ windows }: { windows: RqWindow[] }) {
         className="block max-w-full overflow-visible"
       >
         {/* Band for windows with no R:Q */}
-        <rect
-          x={PAD.left}
-          y={PAD.top}
-          width={innerW}
-          height={BAND}
-          fill={C.bandBg}
-          stroke={C.bandLine}
-          strokeDasharray="6 4"
-          rx={4}
-        />
-        <text x={PAD.left + 8} y={bandY + 4} fontSize={12} fill={C.bandText}>
-          No questions in window (R:Q undefined)
-        </text>
+        {firstNoQ >= 0 && (
+          <>
+            <rect
+              x={PAD.left}
+              y={PAD.top}
+              width={innerW}
+              height={BAND}
+              fill={C.bandBg}
+              stroke={C.bandLine}
+              strokeDasharray="6 4"
+              rx={4}
+            />
+            <text x={PAD.left + 8} y={bandY + 4} fontSize={12} fill={C.bandText}>
+              No questions in window (R:Q undefined)
+            </text>
+          </>
+        )}
 
         {/* Y axis */}
         <text x={4} y={bandY + 4} fontSize={12} fill={C.muted}>

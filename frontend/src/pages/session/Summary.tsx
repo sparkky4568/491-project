@@ -145,13 +145,15 @@ function Found({ session, onShowIssues }: { session: ScoredSession; onShowIssues
                 <button
                   type="button"
                   onClick={() => onShowIssues(type)}
-                  className={`flex min-h-14 w-full items-center gap-3 rounded-lg border border-line bg-surface p-4 text-left shadow-card transition hover:bg-info-bg md:items-start ${focusRing}`}
+                  className={`flex h-full min-h-14 w-full items-center gap-3 rounded-lg border border-line bg-surface p-4 text-left shadow-card transition hover:bg-info-bg md:items-start ${focusRing}`}
                 >
                   {body}
                   <span className="sr-only">, show in the issue log</span>
                 </button>
               ) : (
-                <div className="flex min-h-14 w-full items-start gap-3 rounded-lg border border-line bg-surface p-4">{body}</div>
+                <div className="flex h-full min-h-14 w-full items-start gap-3 rounded-lg border border-line bg-surface p-4">
+                  {body}
+                </div>
               )}
             </li>
           )
@@ -321,8 +323,10 @@ function ReportedCard({ session }: { session: ScoredSession }) {
                 )}
               </p>
               <p className="mt-1 type-mono text-muted">{copy?.miti.split(' = ')[1] ?? m.formula}</p>
-              <p className="mt-1 type-caption text-ink-2">{why ?? basedOn(m)}</p>
-              {id === 'caller_change_talk_ratio' && (
+              <p className="mt-1 type-caption text-ink-2">
+                {why ? 'Not reported for this session; the reason is listed below.' : basedOn(m)}
+              </p>
+              {id === 'caller_change_talk_ratio' && shown && (
                 <p className="mt-0.5 type-caption text-ink-2">Depends on the caller as much as the coach.</p>
               )}
             </li>
@@ -352,7 +356,7 @@ function WithheldList({ session }: { session: ScoredSession }) {
           <li key={item.key} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-baseline sm:gap-6 sm:px-6">
             <div className="min-w-0 sm:w-1/3">
               <p className="type-small-strong text-ink">{item.label}</p>
-              <p className="type-mono break-all text-muted">{item.code}</p>
+              <p className="type-mono break-words text-muted">{item.code}</p>
             </div>
             <p className="type-small text-ink-2 sm:flex-1">{item.reason}</p>
           </li>

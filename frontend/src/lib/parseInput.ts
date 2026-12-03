@@ -7,6 +7,9 @@
  *       Caller: I want to start walking more.
  *     Lines without a label continue the message above them. This becomes a canonical 1.0
  *     transcript on the text channel (no timings, so no 10-minute rule and no overall ratings).
+ *     A CCO plain-text call export also works: its header lines (Call S07, Aven flow version, Length,
+ *     Speakers, ...) are read or skipped, and "COACH [0:01]:" / "CALLER [0:05]:" timestamps become
+ *     turn start times on the voice channel.
  *  2. A canonical 1.0 transcript JSON (the sponsor's schema, deliv s8).
  *  3. A legacy v0.1 transcript JSON (speaker practitioner / client, start_sec), converted to 1.0.
  *  4. A v0.2 ScoredSession JSON (scorer output); it is shown as is, not re-scored.
@@ -25,7 +28,12 @@ import {
 } from './schema'
 
 export type ParsedInput =
-  | { kind: 'transcript'; transcript: TranscriptIn }
+  | {
+      kind: 'transcript'
+      transcript: TranscriptIn
+      /** The pasted text, when it is a CCO plain-text call: the API scores that format itself (POST /score text/plain). */
+      ccoText?: string
+    }
   | { kind: 'scored'; session: ScoredSession }
   | { kind: 'error'; message: string; details?: string[] }
 
@@ -180,18 +188,35 @@ function fromLegacy(old: z.infer<typeof LegacyTranscriptSchema>): TranscriptIn {
 
 // ------------------------------------------------------------------- Text
 
+/** "COACH [0:01]: text" or "CALLER [1:02:03]: text", the CCO plain-text call format. */
+const CCO_BLOCK = /^(COACH|CALLER)\s*\[(?:(\d+):)?(\d{1,3}):([0-5]\d)\]\s*:/i
+
+function clockMs(h: string | undefined, m: string, s: string): number {
+  return ((h ? Number(h) * 3600 : 0) + Number(m) * 60 + Number(s)) * 1000
+}
+
 function parseText(text: string): ParsedInput {
   const turns: TranscriptIn['turns'] = []
   const lines = text.split(/\r?\n/)
+  const cco = lines.some((l) => CCO_BLOCK.test(l.trim()))
+  let ccoVersion: string | null = null
+  let ccoLengthSec: number | null = null
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim()
     if (!line) continue
-    const match = /^([A-Za-z][A-Za-z ]{0,24}?)\s*:\s*(.*)$/.exec(line)
+    const match = /^([A-Za-z][A-Za-z ]{0,24}?)\s*(?:\[(?:(\d+):)?(\d{1,3}):([0-5]\d)\])?\s*:\s*(.*)$/.exec(line)
     const label = match?.[1].trim().toLowerCase()
     const speaker = label && AGENT_LABELS.has(label) ? 'agent' : label && CALLER_LABELS.has(label) ? 'caller' : null
 
     if (match && speaker) {
-      turns.push({ turn: turns.length + 1, speaker, text: match[2].trim(), start_ms: null, end_ms: null, node: null })
+      const startMs = match[4] !== undefined ? clockMs(match[2], match[3], match[4]) : null
+      turns.push({ turn: turns.length + 1, speaker, text: match[5].trim(), start_ms: startMs, end_ms: null, node: null })
+    } else if (cco && turns.length === 0) {
+      // CCO header: keep the flow version and call length, skip the rest (Call Sxx, Speakers, notes).
+      const version = /^Aven\s+flow\s+version\s*:\s*(\S+)/i.exec(line)
+      const length = /^Length\s*:\s*(?:(\d+):)?(\d{1,3}):([0-5]\d)\s*$/i.exec(line)
+      if (version) ccoVersion = version[1]
+      if (length) ccoLengthSec = clockMs(length[1], length[2], length[3]) / 1000
     } else if (match && turns.length === 0) {
       return {
         kind: 'error',
@@ -216,19 +241,22 @@ function parseText(text: string): ParsedInput {
   if (!kept.some((t) => t.speaker === 'caller'))
     return { kind: 'error', message: 'There are no "Caller:" messages. Add what the caller said too.' }
 
+  const timed = kept.some((t) => t.start_ms !== null)
+  const lastStart = Math.max(0, ...kept.map((t) => t.start_ms ?? 0)) / 1000
   const now = new Date()
   return {
     kind: 'transcript',
+    ...(cco ? { ccoText: text } : {}),
     transcript: {
       schema_version: TRANSCRIPT_SCHEMA_VERSION,
       session_id: `PASTED-${now.toISOString().slice(11, 19).replace(/:/g, '')}`,
       // We can't tell whether pasted text is invented. The practice scorer marks its scores as mock.
       is_mock: false,
       provenance: 'internal_test',
-      source: 'other',
-      aven_version: null,
-      channel: 'text',
-      duration_sec: null,
+      source: cco ? 'aven_staff_call' : 'other',
+      aven_version: ccoVersion,
+      channel: timed ? 'voice' : 'text',
+      duration_sec: timed ? (ccoLengthSec ?? lastStart) : null,
       change_goal: { text: null, state: 'no_goal_reached' },
       target_behavior: null,
       turns: kept.map((t, i) => ({ ...t, turn: i + 1 })),

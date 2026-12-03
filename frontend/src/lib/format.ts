@@ -156,6 +156,8 @@ export function issuesToJsonl(issues: IssueLogEntry[]): string {
 }
 
 /** issue_log_<run_id>.csv (or .jsonl), with characters a file name can't hold replaced. */
-export function issueLogFileName(runId: string, ext: 'csv' | 'jsonl' = 'csv'): string {
-  return `issue_log_${runId.replace(/[^A-Za-z0-9._-]/g, '_')}.${ext}`
+export function issueLogFileName(runId: string, ext: 'csv' | 'jsonl' = 'csv', sessionId?: string): string {
+  const safe = (t: string) => t.replace(/[^A-Za-z0-9._-]/g, '_')
+  // One session's rows: name the session too, so files from one run don't overwrite each other.
+  return `issue_log_${safe(runId)}${sessionId ? `_${safe(sessionId)}` : ''}.${ext}`
 }

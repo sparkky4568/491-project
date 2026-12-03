@@ -6,8 +6,14 @@ import { splitEvidence } from './format'
 import { MOMENT_MEASURES, canonicalMeasureId, topicLabel } from './miti'
 import type { IssueLogEntry, ScoredSession, Volley } from './schema'
 
-export const sessionTopic = (s: Pick<ScoredSession, 'change_goal' | 'target_behavior'>) =>
-  topicLabel(s.change_goal.text ?? s.target_behavior)
+export function sessionTopic(
+  s: Pick<ScoredSession, 'change_goal' | 'target_behavior'> & Partial<Pick<ScoredSession, 'source' | 'duration_sec'>>,
+): string {
+  const topic = s.change_goal.text ?? s.target_behavior
+  if (topic?.trim() || s.source !== 'aven_staff_call') return topicLabel(topic)
+  // CCO staff calls carry no change goal; name the call instead of "Untitled conversation".
+  return s.duration_sec ? `Aven staff call, ${Math.max(1, Math.floor(s.duration_sec / 60))} min` : 'Aven staff call'
+}
 
 export interface RowStats {
   notScoreable: boolean

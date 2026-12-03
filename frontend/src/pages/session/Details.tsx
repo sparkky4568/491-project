@@ -12,6 +12,9 @@ import { TurnLinks } from './turnNav'
 export function Details({ entry }: { entry: RunEntry }) {
   const session = entry.session
   const q = session.question_counts
+  const callerVolleys = session.volleys.filter((v) => v.speaker === 'caller')
+  // Every caller volley excluded (e.g. no change goal): zeros would read as "the caller said nothing".
+  const callerNotCoded = callerVolleys.length > 0 && callerVolleys.every((v) => v.excluded)
   return (
     <div className="space-y-10">
       <section aria-labelledby="counts-title">
@@ -36,14 +39,25 @@ export function Details({ entry }: { entry: RunEntry }) {
 
       <section aria-labelledby="caller-title">
         <SectionTitle id="caller-title">What the caller said</SectionTitle>
-        <Card className="grid grid-cols-3 divide-x divide-divider">
-          {(['change', 'sustain', 'neutral'] as const).map((k) => (
-            <div key={k} className="p-4 text-center">
-              <p className="type-number text-ink">{session.client_talk_counts[k] ?? 0}</p>
-              <p className="mt-1 type-small text-ink-2">{CLIENT_TALK_INFO[k].label}</p>
-            </div>
-          ))}
-        </Card>
+        {callerNotCoded ? (
+          <Card className="p-5">
+            <p className="type-small text-ink-2">
+              Caller talk was not coded for this call
+              {session.change_goal.text || session.target_behavior
+                ? '.'
+                : ': no change goal was set, so there is no change or sustain talk to count.'}
+            </p>
+          </Card>
+        ) : (
+          <Card className="grid grid-cols-3 divide-x divide-divider">
+            {(['change', 'sustain', 'neutral'] as const).map((k) => (
+              <div key={k} className="p-4 text-center">
+                <p className="type-number text-ink">{session.client_talk_counts[k] ?? 0}</p>
+                <p className="mt-1 type-small text-ink-2">{CLIENT_TALK_INFO[k].label}</p>
+              </div>
+            ))}
+          </Card>
+        )}
       </section>
 
       <section aria-labelledby="run-title">

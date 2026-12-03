@@ -133,7 +133,7 @@ function HitCard({
           <dd className="font-semibold text-ink tabular-nums">{hit.volley}</dd>
         </div>
         <div className="flex gap-1.5">
-          <dt className="text-muted">Turns</dt>
+          <dt className="text-muted">{hit.turn_start === hit.turn_end ? 'Turn' : 'Turns'}</dt>
           <dd className="font-semibold text-ink tabular-nums">
             {hit.turn_start === hit.turn_end ? hit.turn_start : `${hit.turn_start} to ${hit.turn_end}`}
           </dd>
@@ -156,7 +156,7 @@ function HitCard({
         <p className="mt-1 type-body break-words text-ink">"{hit.evidence_quote}"</p>
       </div>
       <p className="mt-3 type-caption text-muted">Scorer rationale</p>
-      <p className="mt-1 type-small text-ink">{hit.rationale}</p>
+      <p className="mt-1 type-small text-ink">{hit.rationale.replace(/^\[clinical\]\s*/i, '')}</p>
       <p className="mt-1 type-caption text-ink-2">{info.explain}</p>
       <div className="mt-3 flex flex-wrap gap-4">
         <ShowInTranscript turn={hit.turn_start} />

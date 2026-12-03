@@ -178,12 +178,26 @@ export async function getThresholds(): Promise<ThresholdConfig> {
  * Scores one conversation. 'api': POST /score at VITE_API_URL (never a silent fallback).
  * 'practice': the keyword-rule stand-in in this browser, used in demo mode or when the person chooses it.
  */
-export async function scoreConversation(transcript: TranscriptIn, mode: 'api' | 'practice'): Promise<ScoredSession> {
+export async function scoreConversation(
+  transcript: TranscriptIn,
+  mode: 'api' | 'practice',
+  ccoText?: string,
+): Promise<ScoredSession> {
   if (mode === 'api') {
+    // A CCO plain-text call goes to the API as is: it reads that format itself (no node trace, so the
+    // canonical JSON route would refuse it).
     const session = await requestJson('/score', ScoredSessionSchema, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(transcript),
+      headers: { 'Content-Type': ccoText ? 'text/plain; charset=utf-8' : 'application/json' },
+      // The API takes the session id from the "Call <id>" header. A pasted copy gets its own id
+      // (S07-PASTED-034552), so it never replaces the stored result for S07 in Runs; a paste with no
+      // header gets the pasted id.
+      body:
+        ccoText === undefined
+          ? JSON.stringify(transcript)
+          : /^\s*Call\s+\S+\s*$/im.test(ccoText)
+            ? ccoText.replace(/^(\s*Call\s+)(\S+)(\s*)$/im, `$1$2-${transcript.session_id}$3`)
+            : `Call ${transcript.session_id}\n${ccoText}`,
       timeoutMs: 600_000,
     })
     if (session.schema_version !== SUPPORTED_SCHEMA_VERSION)
