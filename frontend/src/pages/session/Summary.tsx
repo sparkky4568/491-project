@@ -190,6 +190,33 @@ function ValueText({ m, className = 'type-h3' }: { m: Measure; className?: strin
   return <span className={`${className} text-ink tabular-nums`}>{formatMeasureValue(id, m.value)}</span>
 }
 
+/**
+ * A small bullet graph (Stephen Few): the bar is the value, the dark tick is the sponsor threshold.
+ * Display only: it draws the scorer's numbers on a fixed scale and decides nothing. Hidden from screen
+ * readers because the value, threshold and status are already in the row as text.
+ */
+function ThresholdGauge({ m, mock }: { m: Measure; mock: boolean }) {
+  const id = canonicalMeasureId(m.id)
+  if (!rated(m) || m.value === null || !m.threshold) return null
+  const unit = measureUnit(id)
+  const pct = (v: number) => (Math.abs(v) <= 1 ? v * 100 : v)
+  const value = unit === 'percent' ? pct(m.value) : m.value
+  const target = unit === 'percent' ? pct(m.threshold.value) : m.threshold.value
+  const [min, max] =
+    unit === 'percent' ? [0, 100] : unit === 'outOf5' ? [1, 5] : [0, Math.max(4, target * 2, Math.ceil(value * 1.25))]
+  const at = (v: number) => Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100))
+  const fill = mock ? 'bg-chart-line' : m.status === 'meets' ? 'bg-meets-fg' : 'bg-brand-strong'
+  return (
+    <span aria-hidden="true" className="relative mt-2 block h-2 w-full max-w-40 rounded-full bg-subtle">
+      <span
+        className={`absolute inset-y-0 left-0 rounded-full ${fill}`}
+        style={{ width: `${value <= min ? 0 : Math.max(2, at(value))}%` }}
+      />
+      <span className="absolute -top-1 -bottom-1 w-0.5 -translate-x-1/2 rounded-full bg-ink" style={{ left: `${at(target)}%` }} />
+    </span>
+  )
+}
+
 function MeasuresCard({ session }: { session: ScoredSession }) {
   const { compared } = splitMeasures(session)
   const title = (
@@ -247,8 +274,9 @@ function MeasuresCard({ session }: { session: ScoredSession }) {
                   <span className="mt-0.5 block type-caption text-muted">{measureSub(m)}</span>
                   {why && <span className="mt-1 block type-caption text-ink-2">{why}</span>}
                 </th>
-                <td className="px-4 py-3.5">
+                <td className="w-48 px-4 py-3.5">
                   <ValueText m={m} />
+                  <ThresholdGauge m={m} mock={session.is_mock} />
                 </td>
                 <td className="px-4 py-3.5 text-ink">{m.threshold ? thresholdWords(id, m.threshold) : 'none set'}</td>
                 <td className="px-4 py-3.5">
@@ -280,7 +308,8 @@ function MeasuresCard({ session }: { session: ScoredSession }) {
                   threshold {m.threshold ? thresholdWords(id, m.threshold) : 'none set'}
                 </span>
               </p>
-              <p className="mt-0.5 type-caption text-muted">
+              <ThresholdGauge m={m} mock={session.is_mock} />
+              <p className="mt-1.5 type-caption text-muted">
                 {GLOBAL_MEASURES.has(id) ? 'can flag for review, never passes' : basedOn(m)}
               </p>
               {why && <p className="mt-1 type-caption text-ink-2">{why}</p>}
