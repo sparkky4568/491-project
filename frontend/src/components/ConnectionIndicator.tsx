@@ -2,7 +2,7 @@ import { useConnection } from '../lib/connection'
 import { SourceDot } from './ui'
 
 /** Top-bar pill: Live (scorer API answers), Demo (no VITE_API_URL, practice scorer) or Offline. Never color alone. */
-export function ConnectionIndicator({ compact = false }: { compact?: boolean }) {
+export function ConnectionIndicator({ compact = false, onDark = false }: { compact?: boolean; onDark?: boolean }) {
   const { connection, apiUrl } = useConnection()
   const { tone, label, short, title } = (() => {
     switch (connection.kind) {
@@ -30,6 +30,14 @@ export function ConnectionIndicator({ compact = false }: { compact?: boolean }) 
         }
     }
   })()
+  if (onDark)
+    return (
+      <span role="status" title={title} className="inline-flex items-center gap-2 type-small text-on-dark-muted">
+        <SourceDot tone={tone} />
+        <span className="max-sm:sr-only">{label}</span>
+        <span className="sm:hidden">{short}</span>
+      </span>
+    )
   if (compact)
     return (
       <span role="status" title={title} className="inline-flex items-center gap-1.5 type-label text-white">

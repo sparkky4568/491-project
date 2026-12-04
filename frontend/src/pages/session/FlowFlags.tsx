@@ -185,19 +185,19 @@ export function FlowFlags({ session }: { session: ScoredSession }) {
             <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 type-caption text-ink-2">
               <li className="inline-flex items-center gap-1.5">
                 <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
-                  <circle cx="6" cy="6" r="4" fill="#fff" stroke="#1f5a96" strokeWidth="2" />
+                  <circle cx="6" cy="6" r="4" fill="#fff" stroke="#3b5bff" strokeWidth="2" />
                 </svg>
                 Window R:Q
               </li>
               <li className="inline-flex items-center gap-1.5">
                 <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
-                  <path d="M6 1 L11 11 L1 11 Z" fill="#b42318" />
+                  <path d="M6 1 L11 11 L1 11 Z" fill="#b9380f" />
                 </svg>
                 Flagged: no questions (shape and label, not color alone)
               </li>
               <li className="inline-flex items-center gap-1.5">
                 <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
-                  <path d="M6 0 L12 6 L6 12 L0 6 Z" fill="#b42318" />
+                  <path d="M6 0 L12 6 L6 12 L0 6 Z" fill="#b9380f" />
                 </svg>
                 Flagged: no reflections
               </li>

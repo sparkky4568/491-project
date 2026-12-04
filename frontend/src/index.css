@@ -1,85 +1,95 @@
 @import 'tailwindcss';
 
 /*
- * Design v2 tokens (Figma "Aven Scorer Review Console - Design v2", page "Console v2", frame 00 Tokens).
+ * Design v3 tokens ("Stripe crisp" direction, 2026-12-04): a deep navy band over a light, crisp body.
  * Status colors mark state only: every status also carries an icon and a word.
  */
 @theme {
-  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
-  /* Surfaces and borders */
-  --color-canvas: #f4f6f9;
+  /* Surfaces and borders (light body under a deep navy band) */
+  --color-canvas: #f7f8fb;
   --color-surface: #ffffff;
-  --color-subtle: #ebf0f5;
-  --color-sidebar: #0f2236;
-  --color-line: #d5dde6;
-  --color-line-strong: #76879a;
-  --color-divider: #e3e8ee;
+  --color-subtle: #f1f3f7;
+  --color-sidebar: #0c1a3a;
+  --color-band: #0c1a3a;
+  --color-band-2: #13244d;
+  --color-line: #e6e9f0;
+  --color-line-strong: #c9d0dc;
+  --color-divider: #eef0f4;
 
   /* Text and action */
-  --color-ink: #0f2236;
-  --color-ink-2: #3d5166;
-  --color-muted: #56687a;
-  --color-link: #1f5a96;
-  --color-on-dark-muted: #b8c4d1;
-  --color-action: #102f4d;
-  --color-action-hover: #1d4670;
-  --color-brand: #f28a24;
-  --color-brand-soft: #fdb06b;
-  --color-brand-strong: #b3570c;
-  --color-focus: #c2620f;
+  --color-ink: #0f1a2e;
+  --color-ink-2: #4a5568;
+  --color-muted: #6b7385;
+  --color-link: #2440d9;
+  --color-on-dark: #ffffff;
+  --color-on-dark-2: rgb(255 255 255 / 0.74);
+  --color-on-dark-muted: rgb(255 255 255 / 0.58);
+  --color-action: #3b5bff;
+  --color-action-hover: #2440d9;
+  --color-brand: #3b5bff;
+  --color-brand-soft: #8ea2ff;
+  --color-brand-strong: #2440d9;
+  --color-brand-wash: #eef1ff;
+  --color-focus: #3b5bff;
+  --color-notice: #ffe2a8;
 
   /* Status (state only) */
-  --color-meets-bg: #e8f5ee;
-  --color-meets-fg: #14532d;
-  --color-meets-line: #a7d7b9;
-  --color-below-bg: #fdf0e4;
-  --color-below-fg: #7a3a06;
-  --color-below-line: #f2c08f;
-  --color-reported-bg: #ebf0f5;
-  --color-reported-fg: #3d5166;
-  --color-reported-line: #c9d3de;
+  --color-meets-bg: #e8f6f0;
+  --color-meets-fg: #05785a;
+  --color-meets-line: #a8dcc6;
+  --color-meets-on-dark: #86e3be;
+  --color-below-bg: #fff1eb;
+  --color-below-fg: #b9380f;
+  --color-below-line: #f5c4ae;
+  --color-below-on-dark: #ffb896;
+  --color-reported-bg: #f1f3f7;
+  --color-reported-fg: #4a5568;
+  --color-reported-line: #d5dae4;
   --color-insuff-bg: #fef6dc;
   --color-insuff-fg: #6b4a00;
   --color-insuff-line: #ebcf7a;
-  --color-notrated-bg: #f1f3f5;
+  --color-notrated-bg: #f3f4f6;
   --color-notrated-fg: #4b5563;
   --color-notrated-line: #d1d5db;
   --color-danger-bg: #fcebeb;
-  --color-danger-fg: #8a1c1c;
+  --color-danger-fg: #a11f1f;
   --color-danger-line: #f0b4b4;
-  --color-info-bg: #e7f1fa;
-  --color-info-fg: #0b4a7a;
-  --color-info-line: #a9cbe8;
+  --color-info-bg: #eef1ff;
+  --color-info-fg: #2440d9;
+  --color-info-line: #c9d2ff;
+  --color-safety: #5b48c9;
+  --color-safety-bg: #f3f0ff;
 
   /* Behavior codes and caller talk */
-  --color-code-question-bg: #e7f1fa;
-  --color-code-question-fg: #0b4a7a;
-  --color-code-listening-bg: #f1ecfb;
-  --color-code-listening-fg: #4c1d95;
-  --color-code-information-bg: #f1f5f9;
+  --color-code-question-bg: #eef1ff;
+  --color-code-question-fg: #2440d9;
+  --color-code-listening-bg: #f3f0ff;
+  --color-code-listening-fg: #4c3bb0;
+  --color-code-information-bg: #f1f3f7;
   --color-code-information-fg: #334155;
-  --color-code-supportive-bg: #e6f5f3;
-  --color-code-supportive-fg: #134e4a;
+  --color-code-supportive-bg: #e8f6f0;
+  --color-code-supportive-fg: #065f48;
   --color-code-nonadherent-bg: #fcebeb;
-  --color-code-nonadherent-fg: #8a1c1c;
-  --color-talk-sustain-bg: #fff1e6;
-  --color-talk-sustain-fg: #7c2d12;
+  --color-code-nonadherent-fg: #a11f1f;
+  --color-talk-sustain-bg: #fff1eb;
+  --color-talk-sustain-fg: #9a3412;
 
   /* Chart and indicators */
-  --color-chart-line: #1f5a96;
-  --color-chart-breach: #b42318;
-  --color-live: #15803d;
-  --color-demo: #b45309;
-  --color-offline: #8696a7;
+  --color-chart-line: #3b5bff;
+  --color-chart-breach: #b9380f;
+  --color-live: #34c48b;
+  --color-demo: #e8b44a;
+  --color-offline: #8a93a6;
 
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
 
-  --shadow-card: 0 1px 2px rgba(15, 34, 54, 0.06), 0 8px 24px -12px rgba(15, 34, 54, 0.08);
+  --shadow-card: 0 1px 2px rgba(15, 26, 46, 0.04);
 }
 
 /* Type scale (DESIGN_SPEC 2.2). Numbers use tabular figures. */
@@ -132,11 +142,9 @@
   font-weight: 500;
 }
 @utility type-overline {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 600;
-  letter-spacing: 0.96px;
-  text-transform: uppercase;
 }
 @utility type-number {
   font-size: 28px;

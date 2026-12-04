@@ -4,15 +4,15 @@ import { TurnNavContext } from './turnNav'
 
 /** Token values (index.css) for SVG attributes. */
 const C = {
-  line: '#1f5a96',
-  breach: '#b42318',
-  grid: '#e3e8ee',
-  muted: '#56687a',
-  bandBg: '#fdf0e4',
-  bandLine: '#f2c08f',
-  bandText: '#7a3a06',
+  line: '#3b5bff',
+  breach: '#b9380f',
+  grid: '#eef0f4',
+  muted: '#6b7385',
+  bandBg: '#fff1eb',
+  bandLine: '#f5c4ae',
+  bandText: '#b9380f',
   surface: '#ffffff',
-  focus: '#c2620f',
+  focus: '#3b5bff',
 }
 
 const PAD = { left: 44, right: 16, top: 8, bottom: 40 }

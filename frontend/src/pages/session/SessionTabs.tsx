@@ -19,10 +19,13 @@ export function SessionTabs({
   tabs,
   active,
   onSelect,
+  counts,
 }: {
   tabs: SessionTab[]
   active: SessionTab
   onSelect: (tab: SessionTab) => void
+  /** Small count badges, e.g. the number of flow flags. */
+  counts?: Partial<Record<SessionTab, number>>
 }) {
   const refs = useRef(new Map<SessionTab, HTMLButtonElement>())
   function onKey(e: KeyboardEvent) {
@@ -43,8 +46,8 @@ export function SessionTabs({
     refs.current.get(next)?.focus()
   }
   return (
-    <div className="-mx-4 overflow-x-auto overflow-y-hidden border-b border-divider px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
-      <div role="tablist" aria-label="Session views" className="flex gap-7" onKeyDown={onKey}>
+    <div className="min-w-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+      <div role="tablist" aria-label="Session views" className="flex h-11 gap-6" onKeyDown={onKey}>
         {tabs.map((tab) => {
           const selected = tab === active
           return (
@@ -61,11 +64,17 @@ export function SessionTabs({
               aria-controls={panelId(tab)}
               tabIndex={selected ? 0 : -1}
               onClick={() => onSelect(tab)}
-              className={`-mb-px shrink-0 border-b-[3px] pt-2.5 pb-2.5 type-small-strong whitespace-nowrap ${focusRing} ${
-                selected ? 'border-brand-strong text-ink' : 'border-transparent text-muted hover:text-ink'
+              className={`flex shrink-0 items-center gap-1.5 border-b-2 type-small font-medium whitespace-nowrap ${focusRing} ${
+                selected ? 'border-brand-soft text-white' : 'border-transparent text-on-dark-2 hover:text-white'
               }`}
             >
               {TAB_LABELS[tab]}
+              {counts?.[tab] ? (
+                <span className="rounded-full bg-white/12 px-1.5 text-[11px] leading-4 text-white tabular-nums">
+                  {counts[tab]}
+                  <span className="sr-only"> items</span>
+                </span>
+              ) : null}
             </button>
           )
         })}
