@@ -15,6 +15,10 @@ export const secondaryButton = `${buttonBase} border border-line-strong bg-surfa
 /** Ghost: no fill, link color. */
 export const ghostButton = `${buttonBase} px-2 text-link enabled:hover:underline underline-offset-4`
 
+/** Buttons on the navy band. */
+export const bandPrimaryButton = `${buttonBase} bg-brand text-white enabled:hover:bg-action-hover`
+export const bandSecondaryButton = `${buttonBase} border border-white/20 bg-white/[0.08] text-white enabled:hover:bg-white/15`
+
 /** Filter chip: 36 high, pill; active = action/primary fill. */
 export function chipClass(active: boolean) {
   return `inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 type-label whitespace-nowrap transition disabled:opacity-50 disabled:cursor-not-allowed ${focusRing} ${

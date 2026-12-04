@@ -46,15 +46,23 @@ export function LoadFilesButton({
   primary = false,
   onOpened,
   children = 'Load scored files',
+  className,
 }: {
   primary?: boolean
+  /** Replaces the button styling, e.g. for the navy band. */
+  className?: string
   onOpened?: (opened: RunEntry[]) => void
   children?: ReactNode
 }) {
   const picker = useFilePicker(onOpened)
   return (
     <>
-      <button type="button" className={primary ? primaryButton : secondaryButton} onClick={picker.pick} disabled={picker.busy}>
+      <button
+        type="button"
+        className={className ?? (primary ? primaryButton : secondaryButton)}
+        onClick={picker.pick}
+        disabled={picker.busy}
+      >
         <Icon name="upload" />
         {picker.busy ? 'Opening...' : children}
       </button>

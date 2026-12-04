@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Icon } from '../components/Icon'
-import { useDemoNotice } from '../components/Layout'
+import { Band, BandNotice, PageBody, useDemoNotice } from '../components/Layout'
 import { DropZone, LoadErrors, goToOpened } from '../components/LoadFiles'
 import { Card, ErrorPanel, TONE, chipClass, ghostButton, primaryButton, secondaryButton } from '../components/ui'
 import { useConnection } from '../lib/connection'
@@ -101,161 +101,162 @@ export function ScorePage() {
   const scoreLabel = demo ? 'Score it (practice)' : 'Score it'
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="type-h1 text-ink">Score a call</h1>
-        <p className="mt-1 type-body text-ink-2">Paste a conversation, or load files the scorer already produced.</p>
-      </header>
-
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-6">
-          <Card className="p-5 sm:p-6">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                void score()
-              }}
-            >
-              <label htmlFor="conversation" className="block type-h3 text-ink">
-                Conversation
-              </label>
-              <p id={hintId} className="mt-2 type-small text-ink-2">
-                One message per line, starting with Coach: or Caller:. A CCO call export (COACH [0:01]: ...), transcript JSON
-                (schema 1.0) or ScoredSession JSON also works.
-              </p>
-              <textarea
-                id="conversation"
-                ref={box}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                    e.preventDefault()
-                    void score()
-                  }
-                }}
-                aria-describedby={demo ? `${hintId} practice-warning` : hintId}
-                placeholder={PLACEHOLDER}
-                rows={9}
-                spellCheck={false}
-                className="mt-4 block min-h-[220px] w-full resize-y rounded-md border border-line-strong bg-subtle px-4 py-3.5 type-body text-ink placeholder:text-muted focus:border-focus focus:bg-surface focus:outline-2 focus:outline-offset-0 focus:outline-focus"
-              />
-
-              {demo && (
-                <div
-                  id="practice-warning"
-                  className={`mt-4 flex items-start gap-3 rounded-md border px-4 py-3 type-small ${TONE.insufficient}`}
-                >
-                  <Icon name="alert" className="mt-0.5 h-5 w-5" />
-                  <p>
-                    "Score it" gives practice scores while no scorer API is connected (VITE_API_URL is empty). They come from
-                    keyword rules and can be wrong. Nothing you paste is saved or sent anywhere.
-                  </p>
-                </div>
-              )}
-              {connection.kind === 'live' && connection.health.backend === 'fake' && (
-                <p className={`mt-4 flex items-start gap-3 rounded-md border px-4 py-3 type-small ${TONE.insufficient}`}>
-                  <Icon name="alert" className="mt-0.5 h-5 w-5" />
-                  The scorer API is running its fake backend, so its results are marked is_mock and shown as mock data.
-                </p>
-              )}
-
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <button type="submit" className={primaryButton} disabled={progress !== null}>
-                  <Icon name="arrowRight" />
-                  {progress ? 'Scoring...' : scoreLabel}
-                </button>
-                <button
-                  type="button"
-                  className={ghostButton}
-                  disabled={progress !== null || text === ''}
-                  onClick={() => {
-                    setText('')
-                    setExample(null)
-                    setError(null)
-                    setOffline(null)
-                    box.current?.focus()
-                  }}
-                >
-                  Clear
-                </button>
-                <span className="ml-auto type-caption text-muted max-sm:hidden">Ctrl + Enter scores</span>
-              </div>
-
-              {examples.length > 0 && (
-                <div className="mt-5 flex flex-wrap items-center gap-2">
-                  <span className="type-small text-ink-2">Try an invented example:</span>
-                  {examples.map((ex) => (
-                    <button
-                      key={ex.session_id}
-                      type="button"
-                      className={chipClass(false)}
-                      onClick={() => {
-                        setText(transcriptToText(ex))
-                        setExample(ex)
-                        setError(null)
-                        setOffline(null)
-                      }}
-                    >
-                      {topicLabel(ex.change_goal.text ?? ex.target_behavior)}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </form>
-          </Card>
-
-          {offline && (
+    <>
+      <Band>
+        <div className="pt-6 pb-6">
+          <h1 className="text-[27px] leading-[1.15] font-semibold tracking-[-0.02em] text-white">Score a call</h1>
+          <p className="mt-2 type-small text-on-dark-2">Paste a conversation, or load files the scorer already produced.</p>
+        </div>
+        <div className="flex min-h-11 items-center border-t border-white/10 py-2.5 empty:hidden">
+          <BandNotice />
+        </div>
+      </Band>
+      <PageBody>
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="space-y-4">
             <Card className="p-5 sm:p-6">
-              <div role="alert" className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 type-label text-ink">
-                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-offline" />
-                    Scorer API unreachable
-                  </span>
-                  <button type="button" className={secondaryButton} onClick={() => void score()}>
-                    <Icon name="refresh" />
-                    Retry
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void score()
+                }}
+              >
+                <label htmlFor="conversation" className="block type-h3 text-ink">
+                  Conversation
+                </label>
+                <p id={hintId} className="mt-2 type-small text-ink-2">
+                  One message per line, starting with Coach: or Caller:. A CCO call export (COACH [0:01]: ...), transcript JSON
+                  (schema 1.0) or ScoredSession JSON also works.
+                </p>
+                <textarea
+                  id="conversation"
+                  ref={box}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                      e.preventDefault()
+                      void score()
+                    }
+                  }}
+                  aria-describedby={demo ? `${hintId} practice-warning` : hintId}
+                  placeholder={PLACEHOLDER}
+                  rows={9}
+                  spellCheck={false}
+                  className="mt-4 block min-h-[220px] w-full resize-y rounded-md border border-line-strong bg-subtle px-4 py-3.5 type-body text-ink placeholder:text-muted focus:border-focus focus:bg-surface focus:outline-2 focus:outline-offset-0 focus:outline-focus"
+                />
+
+                {demo && (
+                  <p id="practice-warning" className="mt-3 flex items-start gap-2 type-caption text-muted">
+                    <Icon name="info" className="mt-px h-3.5 w-3.5 shrink-0" />
+                    No scorer API is connected (VITE_API_URL is empty), so "Score it" uses keyword rules that can be wrong.
+                    Nothing you paste is saved or sent anywhere.
+                  </p>
+                )}
+                {connection.kind === 'live' && connection.health.backend === 'fake' && (
+                  <p className={`mt-4 flex items-start gap-3 rounded-md border px-4 py-3 type-small ${TONE.insufficient}`}>
+                    <Icon name="alert" className="mt-0.5 h-5 w-5" />
+                    The scorer API is running its fake backend, so its results are marked is_mock and shown as mock data.
+                  </p>
+                )}
+
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <button type="submit" className={primaryButton} disabled={progress !== null}>
+                    <Icon name="arrowRight" />
+                    {progress ? 'Scoring...' : scoreLabel}
+                  </button>
+                  <button
+                    type="button"
+                    className={ghostButton}
+                    disabled={progress !== null || text === ''}
+                    onClick={() => {
+                      setText('')
+                      setExample(null)
+                      setError(null)
+                      setOffline(null)
+                      box.current?.focus()
+                    }}
+                  >
+                    Clear
+                  </button>
+                  <span className="ml-auto type-caption text-muted max-sm:hidden">Ctrl + Enter scores</span>
+                </div>
+
+                {examples.length > 0 && (
+                  <div className="mt-5 flex flex-wrap items-center gap-2">
+                    <span className="type-small text-ink-2">Try an invented example:</span>
+                    {examples.map((ex) => (
+                      <button
+                        key={ex.session_id}
+                        type="button"
+                        className={chipClass(false)}
+                        onClick={() => {
+                          setText(transcriptToText(ex))
+                          setExample(ex)
+                          setError(null)
+                          setOffline(null)
+                        }}
+                      >
+                        {topicLabel(ex.change_goal.text ?? ex.target_behavior)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </form>
+            </Card>
+
+            {offline && (
+              <Card className="p-5 sm:p-6">
+                <div role="alert" className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 type-label text-ink">
+                      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-offline" />
+                      Scorer API unreachable
+                    </span>
+                    <button type="button" className={secondaryButton} onClick={() => void score()}>
+                      <Icon name="refresh" />
+                      Retry
+                    </button>
+                  </div>
+                  <p className="type-small text-ink-2">
+                    {offline} Your text is still in the box. You can retry, load scored files, or use practice scores, which are
+                    clearly labelled as practice.
+                  </p>
+                  <button type="button" className={ghostButton} onClick={() => void score(true)}>
+                    Use practice scores instead
                   </button>
                 </div>
-                <p className="type-small text-ink-2">
-                  {offline} Your text is still in the box. You can retry, load scored files, or use practice scores, which are
-                  clearly labelled as practice.
-                </p>
-                <button type="button" className={ghostButton} onClick={() => void score(true)}>
-                  Use practice scores instead
-                </button>
+              </Card>
+            )}
+
+            {error && (
+              <div className="space-y-3">
+                <ErrorPanel title="Can't score this yet" message={error.message} details={error.details} />
+                {error.practiceFallback && (
+                  <button type="button" className={ghostButton} onClick={() => void score(true)}>
+                    Use practice scores instead
+                  </button>
+                )}
               </div>
+            )}
+          </div>
+
+          <div className="space-y-4">
+            <Card className="p-5 sm:p-6">
+              <h2 className="type-h3 text-ink">Load scored files</h2>
+              <div className="mt-4">
+                <DropZone onOpened={goToOpened} />
+              </div>
+              <p className="mt-3 type-caption text-muted">
+                Real scorer output. Files are read in this browser only and open as a run in Runs.
+              </p>
             </Card>
-          )}
-
-          {error && (
-            <div className="space-y-3">
-              <ErrorPanel title="Can't score this yet" message={error.message} details={error.details} />
-              {error.practiceFallback && (
-                <button type="button" className={ghostButton} onClick={() => void score(true)}>
-                  Use practice scores instead
-                </button>
-              )}
-            </div>
-          )}
+            <LoadErrors errors={runs.loadErrors} openedCount={runs.entries.length} onDismiss={runs.clearLoadErrors} />
+            {progress && <ProgressCard progress={progress} apiUrl={apiUrl} />}
+          </div>
         </div>
-
-        <div className="space-y-6">
-          <Card className="p-5 sm:p-6">
-            <h2 className="type-h3 text-ink">Load scored files</h2>
-            <div className="mt-4">
-              <DropZone onOpened={goToOpened} />
-            </div>
-            <p className="mt-3 type-caption text-muted">
-              Real scorer output. Files are read in this browser only and open as a run in Runs.
-            </p>
-          </Card>
-          <LoadErrors errors={runs.loadErrors} openedCount={runs.entries.length} onDismiss={runs.clearLoadErrors} />
-          {progress && <ProgressCard progress={progress} apiUrl={apiUrl} />}
-        </div>
-      </div>
-    </div>
+      </PageBody>
+    </>
   )
 }
 

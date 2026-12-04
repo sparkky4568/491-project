@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useDemoNotice } from '../components/Layout'
+import { Band, BandNotice, PageBody, useDemoNotice } from '../components/Layout'
 import { ErrorPanel, Skeleton, secondaryButton } from '../components/ui'
 import { useConnection } from '../lib/connection'
 import { DataError } from '../lib/data'
@@ -49,22 +49,29 @@ export function SessionPage({ sessionId, tab }: { sessionId: string; tab: Sessio
       ? { status: 'loading' }
       : { status: 'missing', error: fetchError ?? undefined }
 
-  if (lookup.status === 'loading') return <Skeleton label={`Opening ${sessionId}...`} />
+  if (lookup.status === 'loading')
+    return (
+      <PageBody>
+        <Skeleton label={`Opening ${sessionId}...`} />
+      </PageBody>
+    )
   if (lookup.status === 'missing')
     return (
-      <ErrorPanel
-        title={`Session ${sessionId} is not open`}
-        message={
-          lookup.error
-            ? lookup.error.message
-            : 'Sessions live in this browser tab only. Load its scored file again, or open it from the scorer API when it is live.'
-        }
-        details={lookup.error?.details}
-      >
-        <a href={hrefFor({ page: 'runs' })} className={`mt-4 ${secondaryButton}`}>
-          Back to Runs
-        </a>
-      </ErrorPanel>
+      <PageBody>
+        <ErrorPanel
+          title={`Session ${sessionId} is not open`}
+          message={
+            lookup.error
+              ? lookup.error.message
+              : 'Sessions live in this browser tab only. Load its scored file again, or open it from the scorer API when it is live.'
+          }
+          details={lookup.error?.details}
+        >
+          <a href={hrefFor({ page: 'runs' })} className={`mt-4 ${secondaryButton}`}>
+            Back to Runs
+          </a>
+        </ErrorPanel>
+      </PageBody>
     )
   return <SessionView entry={lookup.entry} tab={tab} />
 }
@@ -140,6 +147,14 @@ function SessionView({ entry, tab }: { entry: RunEntry; tab: SessionTab }) {
     [goTab],
   )
 
+  const tabCounts = useMemo(
+    () => ({
+      flow: session.issues.filter((i) => i.entry_type === 'TABLE_C').length,
+      clinician: session.table_d.filter((h) => h.clinician_review).length,
+    }),
+    [session],
+  )
+
   const navValue = useMemo(
     () => ({ focusTurn, href: hrefFor({ page: 'session', sessionId: session.session_id, tab: 'transcript' }) }),
     [focusTurn, session.session_id],
@@ -147,12 +162,14 @@ function SessionView({ entry, tab }: { entry: RunEntry; tab: SessionTab }) {
 
   return (
     <TurnNavContext.Provider value={navValue}>
-      <div className="space-y-6">
-        <a href={hrefFor({ page: 'runs' })} className="inline-flex items-center gap-1 type-small-strong text-link lg:hidden">
-          <span aria-hidden="true">&lt;</span> Runs
-        </a>
+      <Band>
         <SessionHeader entry={entry} />
-        <SessionTabs tabs={tabs} active={active} onSelect={goTab} />
+        <div className="flex flex-col gap-x-8 border-t border-white/10 lg:flex-row lg:items-center lg:justify-between">
+          <SessionTabs tabs={tabs} active={active} onSelect={goTab} counts={tabCounts} />
+          <BandNotice className="pb-3 lg:pb-0 lg:text-right" />
+        </div>
+      </Band>
+      <PageBody>
         <div role="tabpanel" id={panelId(active)} aria-labelledby={tabId(active)} tabIndex={-1} className="outline-none">
           {active === 'summary' && <Summary session={session} onShowIssues={showIssues} onShowTab={goTab} />}
           {active === 'transcript' && (
@@ -187,7 +204,7 @@ function SessionView({ entry, tab }: { entry: RunEntry; tab: SessionTab }) {
             </div>
           )}
         </div>
-      </div>
+      </PageBody>
     </TurnNavContext.Provider>
   )
 }
