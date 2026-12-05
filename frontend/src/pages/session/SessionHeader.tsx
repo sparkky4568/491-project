@@ -65,7 +65,7 @@ export function SessionHeader({ entry }: { entry: RunEntry }) {
   const state = session.scoreability.state
   const s = session.scorer
   const prompt = s.prompt_versions.volley_coder ?? Object.values(s.prompt_versions)[0]
-  const facts: Array<{ key: string; node: ReactNode }> = [
+  const facts: Array<{ key: string; node: ReactNode; wide?: boolean }> = [
     {
       key: 'channel',
       node: <>{channelLine(session)}</>,
@@ -89,10 +89,12 @@ export function SessionHeader({ entry }: { entry: RunEntry }) {
     },
     {
       key: 'source',
+      wide: true,
       node: isInventedSample(session) ? <>Invented sample, not real data</> : <>{sourceLabel(session)}</>,
     },
     {
       key: 'scored',
+      wide: true,
       node: (
         <span title={`Run ${s.run_id}, model ${s.model}`}>
           Scored <b className="font-medium text-white tabular-nums">{formatTimestamp(s.scored_at)}</b>
@@ -106,7 +108,7 @@ export function SessionHeader({ entry }: { entry: RunEntry }) {
     },
   ]
   return (
-    <div className="pt-5">
+    <div className="pt-4 sm:pt-5">
       <nav aria-label="Breadcrumb" className="type-small text-on-dark-muted">
         <ol className="flex min-w-0 items-center gap-1.5">
           <li>
@@ -122,16 +124,18 @@ export function SessionHeader({ entry }: { entry: RunEntry }) {
       </nav>
       <div className="mt-1.5 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
-          <h1 className="text-[27px] leading-[1.15] font-semibold tracking-[-0.02em] text-balance text-white">
+          <h1 className="text-[22px] leading-[1.2] font-semibold tracking-[-0.02em] text-balance text-white sm:text-[27px] sm:leading-[1.15]">
             {sessionTopic(session)}
           </h1>
-          <ul className="mt-2.5 flex flex-wrap gap-x-7 gap-y-1 type-small text-on-dark-2">
+          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 type-small text-on-dark-2 sm:mt-2.5 sm:gap-x-7">
             {facts.map((f) => (
-              <li key={f.key}>{f.node}</li>
+              <li key={f.key} className={f.wide ? 'max-sm:hidden' : undefined}>
+                {f.node}
+              </li>
             ))}
           </ul>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 max-sm:hidden">
           <button
             type="button"
             className={bandButton}
@@ -164,7 +168,7 @@ function MeasureStrip({ session }: { session: ScoredSession }) {
   return (
     <ul
       aria-label="Measures against sponsor thresholds"
-      className="mt-5 grid grid-cols-2 border-t border-white/10 sm:grid-cols-3 lg:grid-cols-[1.25fr_repeat(4,1fr)]"
+      className="mt-5 -mx-4 flex snap-x snap-mandatory scroll-px-4 overflow-x-auto border-t border-white/10 px-4 sm:scroll-px-6 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:overflow-visible lg:px-0 lg:grid-cols-[1.25fr_repeat(4,1fr)]"
     >
       {compared.map((m, i) => {
         const id = canonicalMeasureId(m.id)
@@ -181,11 +185,11 @@ function MeasureStrip({ session }: { session: ScoredSession }) {
         return (
           <li
             key={m.id}
-            className={`min-w-0 py-3.5 pr-5 lg:mr-5 ${i < compared.length - 1 ? 'lg:border-r lg:border-white/10' : ''}`}
+            className={`w-[46%] min-w-[150px] shrink-0 snap-start py-3 pr-4 sm:w-[32%] lg:w-auto lg:min-w-0 lg:py-3.5 lg:pr-5 ${i < compared.length - 1 ? 'mr-4 border-r border-white/10 lg:mr-5' : ''}`}
           >
             <p className="truncate type-small font-medium text-on-dark-2">{measureLabel(m)}</p>
-            <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2.5">
-              <span className="text-[30px] leading-none font-semibold tracking-[-0.025em] text-white tabular-nums">
+            <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+              <span className="text-[24px] leading-none font-semibold tracking-[-0.025em] text-white tabular-nums lg:text-[30px]">
                 {pct ? value.slice(0, -1) : value}
                 {pct && <small className="ml-px text-[15px] font-medium tracking-normal text-on-dark-2">%</small>}
                 {shown && measureUnit(id) === 'outOf5' && (

@@ -30,13 +30,19 @@ export function useDemoNotice(notice: DemoNotice) {
   }, [notice, set])
 }
 
-const NOTICE_COPY: Record<Exclude<DemoNotice, null>, { lead: string; rest: string; short: string }> = {
+const NOTICE_COPY: Record<Exclude<DemoNotice, null>, { lead: string; rest: string; short: string; mobile: string }> = {
   practice: {
     lead: 'Practice score.',
     rest: 'Keyword rules running in this browser, not the real AI scorer.',
     short: 'Practice score',
+    mobile: 'Keyword rules, not the real AI scorer.',
   },
-  mock: { lead: 'Mock data.', rest: 'This file is marked is_mock, so its scores are made up.', short: 'Mock data' },
+  mock: {
+    lead: 'Mock data.',
+    rest: 'This file is marked is_mock, so its scores are made up.',
+    short: 'Mock data',
+    mobile: 'Marked is_mock, so the scores are made up.',
+  },
 }
 
 /** The demo notice, in full, for the bottom row of a Band. Renders nothing when no notice is set. */
@@ -52,7 +58,8 @@ export function BandNotice({ className = '' }: { className?: string }) {
     >
       <Icon name="info" className="mt-0.5 h-4 w-4 shrink-0" />
       <span>
-        <strong className="font-semibold">{copy.lead}</strong> {copy.rest}
+        <strong className="font-semibold">{copy.lead}</strong> <span className="max-sm:hidden">{copy.rest}</span>
+        <span className="sm:hidden">{copy.mobile}</span>
       </span>
     </p>
   )

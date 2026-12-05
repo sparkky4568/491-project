@@ -46,7 +46,7 @@ export function SessionTabs({
     refs.current.get(next)?.focus()
   }
   return (
-    <div className="min-w-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+    <div className="-mx-4 min-w-0 overflow-x-auto overflow-y-hidden px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
       <div role="tablist" aria-label="Session views" className="flex h-11 gap-6" onKeyDown={onKey}>
         {tabs.map((tab) => {
           const selected = tab === active
