@@ -469,7 +469,7 @@ function WhereCard({ session }: { session: ScoredSession }) {
                     <button
                       type="button"
                       onClick={() => focusTurn(m.start)}
-                      className={`absolute rounded-sm whitespace-nowrap type-caption font-semibold hover:underline ${MARK_TONE[m.kind]} ${focusRing}`}
+                      className={`absolute -mt-1 rounded-sm py-1 whitespace-nowrap type-caption font-semibold hover:underline ${MARK_TONE[m.kind]} ${focusRing}`}
                       style={{ top: lanes[i] ? 18 : 0 }}
                     >
                       {m.label}

@@ -18,7 +18,7 @@ export function CodeTagFace({ code, subtype }: { code: Code; subtype: string | n
     <>
       {pushy && <Icon name="alert" className="h-3.5 w-3.5" />}
       {behaviorLabel(code, subtype)}
-      <span className="type-mono text-[12px] leading-4 opacity-80">{code}</span>
+      <span className="type-mono text-[12px] leading-4">{code}</span>
     </>
   )
 }
