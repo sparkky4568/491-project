@@ -186,8 +186,16 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
   // Hash navigation keeps the old scroll position; start each page (and each session) at the top.
   // Tab changes inside a session keep their place.
   const pageKey = route.page === 'session' ? `session:${route.sessionId}` : route.page
+  // On a page change (not the first load), move focus to <main> so keyboard and screen reader
+  // users start on the new page. <main> has tabIndex -1 and no outline, so mouse users see nothing.
+  const firstPage = useRef(true)
   useEffect(() => {
     window.scrollTo(0, 0)
+    if (firstPage.current) {
+      firstPage.current = false
+      return
+    }
+    mainRef.current?.focus({ preventScroll: true })
   }, [pageKey])
 
   useEffect(() => {
