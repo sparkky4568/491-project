@@ -314,7 +314,7 @@ function DistanceCard({ session }: { session: ScoredSession }) {
             return (
               <li
                 key={m.id}
-                className="grid grid-cols-1 gap-x-7 gap-y-2 border-t border-divider py-3 first:border-t-0 md:grid-cols-[minmax(0,210px)_minmax(0,1fr)_132px] md:items-center"
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 border-t border-divider py-3 first:border-t-0 md:grid-cols-[minmax(0,210px)_minmax(0,1fr)_132px] md:items-center md:gap-x-7 md:gap-y-2"
               >
                 <div className="min-w-0">
                   <p className="type-small font-medium text-ink">
@@ -328,8 +328,10 @@ function DistanceCard({ session }: { session: ScoredSession }) {
                   </p>
                   {why && <p className="mt-1 type-caption text-ink-2">{why}</p>}
                 </div>
-                <DistanceGauge m={m} mock={mock} />
-                <div className="flex items-baseline gap-2 md:block">
+                <div className="col-span-2 max-md:order-2 md:col-span-1">
+                  <DistanceGauge m={m} mock={mock} />
+                </div>
+                <div className="text-right max-md:order-1 md:text-left">
                   <StatusInline status={m.status} mock={mock} />
                   <p className="type-caption text-muted tabular-nums md:mt-0.5">{distanceWords(m)}</p>
                 </div>
@@ -454,7 +456,28 @@ function WhereCard({ session }: { session: ScoredSession }) {
         />
       }
     >
-      <div className="flex flex-1 flex-col justify-end overflow-x-auto px-5 pt-3 pb-4">
+      <ul className="px-5 pt-2 pb-3 md:hidden">
+        {marks.length === 0 && <li className="py-2 type-small text-muted">Nothing was flagged in this call.</li>}
+        {marks.map((m) => (
+          <li key={m.key} className="flex items-center gap-3 border-t border-divider py-2.5 first:border-t-0">
+            <span
+              aria-hidden="true"
+              className={`h-3 w-3 shrink-0 rounded-[3px] ${m.kind === 'flow' ? 'bg-brand' : m.kind === 'prohibited' ? 'bg-below-fg' : 'border border-safety'}`}
+              style={m.kind === 'safety' ? { background: SAFETY_HATCH } : undefined}
+            />
+            <span className={`min-w-0 flex-1 type-small font-medium ${MARK_TONE[m.kind]}`}>{m.label}</span>
+            <button
+              type="button"
+              onClick={() => focusTurn(m.start)}
+              className={`shrink-0 rounded-md bg-brand-wash px-2 py-1 type-caption font-medium whitespace-nowrap text-brand-strong tabular-nums ${focusRing}`}
+            >
+              {formatTurnSpan(m.start, m.end)}
+              <span className="sr-only">, go to the conversation</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-1 flex-col justify-end overflow-x-auto px-5 pt-3 pb-4 max-md:hidden">
         <div className="min-w-[560px]">
           {marks.length > 0 && (
             <div className="flex">

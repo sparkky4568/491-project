@@ -127,7 +127,11 @@ export function Transcript({
       {notScoreable ? (
         <p className="type-small text-ink-2">The conversation as received. Nothing was coded.</p>
       ) : (
-        <div role="group" aria-label="Show volleys" className="flex flex-wrap items-center gap-2">
+        <div
+          role="group"
+          aria-label="Show volleys"
+          className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0"
+        >
           <span aria-hidden="true" className="mr-1 type-small-strong text-ink-2">
             Show
           </span>

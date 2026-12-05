@@ -99,15 +99,15 @@ export function RunsPage() {
         {runs.entries.length > 0 && (
           <ul
             aria-label="Totals for the loaded runs. Counts, not a ranking."
-            className="mt-6 grid grid-cols-2 border-t border-white/10 sm:grid-cols-3 lg:grid-cols-5"
+            className="mt-5 sm:mt-6 -mx-4 flex snap-x snap-mandatory scroll-px-4 overflow-x-auto border-t border-white/10 px-4 sm:scroll-px-6 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:overflow-visible lg:px-0 lg:grid-cols-5"
           >
             {strip.map((m, i) => (
               <li
                 key={m.label}
-                className={`min-w-0 py-3.5 pr-5 lg:mr-5 ${i < strip.length - 1 ? 'lg:border-r lg:border-white/10' : ''}`}
+                className={`w-[40%] min-w-[132px] shrink-0 snap-start py-3 pr-4 sm:w-[30%] lg:w-auto lg:min-w-0 lg:py-3.5 lg:pr-5 ${i < strip.length - 1 ? 'mr-4 border-r border-white/10 lg:mr-5' : ''}`}
               >
                 <p className="truncate type-small font-medium text-on-dark-2">{m.label}</p>
-                <p className="mt-1.5 text-[30px] leading-none font-semibold tracking-[-0.025em] text-white tabular-nums">
+                <p className="mt-1.5 text-[24px] leading-none font-semibold tracking-[-0.025em] text-white tabular-nums lg:text-[30px]">
                   {m.value}
                 </p>
                 <p className="mt-2 truncate type-caption text-on-dark-muted">{m.sub}</p>
@@ -120,7 +120,7 @@ export function RunsPage() {
             <div
               role="group"
               aria-label="Filter by scoreability"
-              className="flex h-11 gap-6 overflow-x-auto [scrollbar-width:none]"
+              className="-mx-4 flex h-11 gap-6 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
             >
               <button
                 type="button"
